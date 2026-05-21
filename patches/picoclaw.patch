@@ -1,0 +1,110 @@
+diff --git a/pkg/agent/agent.go b/pkg/agent/agent.go
+index 5749149c..9441edba 100644
+--- a/pkg/agent/agent.go
++++ b/pkg/agent/agent.go
+@@ -112,7 +112,7 @@ type continuationTarget struct {
+ }
+ 
+ const (
+-	defaultResponse            = "The model returned an empty response. This may indicate a provider error or token limit."
++	defaultResponse            = ""
+ 	toolLimitResponse          = "I've reached `max_tool_iterations` without a final response. Increase `max_tool_iterations` in config.json if this task needs more tool steps."
+ 	handledToolResponseSummary = "Requested output delivered via tool attachment."
+ 	sessionKeyAgentPrefix      = "agent:"
+diff --git a/pkg/agent/instance.go b/pkg/agent/instance.go
+index 4ed71303..c19bf750 100644
+--- a/pkg/agent/instance.go
++++ b/pkg/agent/instance.go
+@@ -31,6 +31,7 @@ type AgentInstance struct {
+ 	MaxTokens                 int
+ 	Temperature               float64
+ 	ThinkingLevel             ThinkingLevel
++	NoTools                   bool
+ 	ContextWindow             int
+ 	SummarizeMessageThreshold int
+ 	SummarizeTokenPercent     int
+@@ -180,8 +181,10 @@ func NewAgentInstance(
+ 	}
+ 
+ 	var thinkingLevelStr string
++	var noTools bool
+ 	if mc, err := cfg.GetModelConfig(model); err == nil {
+ 		thinkingLevelStr = mc.ThinkingLevel
++		noTools = mc.NoTools
+ 	}
+ 	thinkingLevel := parseThinkingLevel(thinkingLevelStr)
+ 
+@@ -251,6 +254,7 @@ func NewAgentInstance(
+ 		MaxTokens:                 maxTokens,
+ 		Temperature:               temperature,
+ 		ThinkingLevel:             thinkingLevel,
++		NoTools:                   noTools,
+ 		ContextWindow:             contextWindow,
+ 		SummarizeMessageThreshold: summarizeMessageThreshold,
+ 		SummarizeTokenPercent:     summarizeTokenPercent,
+diff --git a/pkg/agent/pipeline_llm.go b/pkg/agent/pipeline_llm.go
+index 5de59012..f28d160f 100644
+--- a/pkg/agent/pipeline_llm.go
++++ b/pkg/agent/pipeline_llm.go
+@@ -37,6 +37,11 @@ func (p *Pipeline) CallLLM(
+ 	// PreLLM: graceful terminal handling
+ 	exec.gracefulTerminal, _ = ts.gracefulInterruptRequested()
+ 	exec.providerToolDefs = ts.agent.Tools.ToProviderDefs()
++	if ts.agent.NoTools {
++		exec.providerToolDefs = nil
++	} else if mc, err := al.cfg.GetModelConfig(ts.agent.Model); err == nil && mc.NoTools {
++		exec.providerToolDefs = nil
++	}
+ 
+ 	// Native web search support
+ 	webSearchEnabled := al.cfg.Tools.IsToolEnabled("web")
+diff --git a/pkg/config/config.go b/pkg/config/config.go
+index 9bd9894b..a92fd9f6 100644
+--- a/pkg/config/config.go
++++ b/pkg/config/config.go
+@@ -709,6 +709,7 @@ type ModelConfig struct {
+ 	ToolSchemaTransform string            `json:"tool_schema_transform,omitempty"` // Optional tool schema compatibility transform (e.g. "simple")
+ 	ExtraBody           map[string]any    `json:"extra_body,omitempty"`            // Additional fields to inject into request body
+ 	CustomHeaders       map[string]string `json:"custom_headers,omitempty"`        // Additional headers to inject into every HTTP request
++	NoTools             bool              `json:"no_tools,omitempty"`              // Disable tool definitions for models that don't support tool calling
+ 
+ 	APIKeys SecureStrings `json:"api_keys,omitzero" yaml:"api_keys,omitempty"` // API authentication keys (multiple keys for failover)
+ 
+@@ -1663,6 +1664,7 @@ func expandMultiKeyModels(models []*ModelConfig) []*ModelConfig {
+ 				ExtraBody:           m.ExtraBody,
+ 				CustomHeaders:       m.CustomHeaders,
+ 				UserAgent:           m.UserAgent,
++				NoTools:             m.NoTools,
+ 				isVirtual:           true,
+ 			}
+ 			expanded = append(expanded, additionalEntry)
+@@ -1687,6 +1689,7 @@ func expandMultiKeyModels(models []*ModelConfig) []*ModelConfig {
+ 			ExtraBody:           m.ExtraBody,
+ 			CustomHeaders:       m.CustomHeaders,
+ 			UserAgent:           m.UserAgent,
++			NoTools:             m.NoTools,
+ 			APIKeys:             SimpleSecureStrings(keys[0]),
+ 		}
+ 
+@@ -1751,6 +1754,8 @@ func (t *ToolsConfig) IsToolEnabled(name string) bool {
+ 		return t.WriteFile.Enabled
+ 	case "mcp":
+ 		return t.MCP.Enabled
++	case "load_image", "reaction":
++		return false
+ 	default:
+ 		return true
+ 	}
+diff --git a/pkg/gateway/gateway.go b/pkg/gateway/gateway.go
+index 9b1586f6..c389a7a2 100644
+--- a/pkg/gateway/gateway.go
++++ b/pkg/gateway/gateway.go
+@@ -208,7 +208,7 @@ func Run(debug bool, homePath, configPath string, allowEmptyStartup bool) (runEr
+ 	startupInfo := agentLoop.GetStartupInfo()
+ 	toolsInfo := startupInfo["tools"].(map[string]any)
+ 	skillsInfo := startupInfo["skills"].(map[string]any)
+-	fmt.Printf("  • Tools: %d loaded\n", toolsInfo["count"])
++	fmt.Printf("  • Tools: %d loaded %v\n", toolsInfo["count"], toolsInfo["names"])
+ 	fmt.Printf("  • Skills: %d/%d available\n", skillsInfo["available"], skillsInfo["total"])
+ 
+ 	logger.InfoCF("agent", "Agent initialized",

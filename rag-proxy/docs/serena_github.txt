@@ -1,0 +1,37 @@
+# Serena Sania Esteve — Perfil GitHub
+
+**Usuario GitHub:** serenaesteve
+**Nombre:** Serena Sania Esteve
+**Web personal:** https://serenaesteve.com
+**Repositorios públicos:** 76
+
+**Bio:** Soy una persona curiosa, reflexiva y con muchas ganas de aprender. Me considero resolutiva, capaz de encontrar soluciones rápidas y eficaces.
+
+## Proyectos destacados de IA y automatización
+
+- **Sistema-de-implantación-progresiva-de-IA-adaptado-al-crecimiento-de-la-empresa** — Sistema de implementación progresiva de IA adaptado al crecimiento empresarial
+- **Asistente-para-generación-automática-de-informes-empresariales-periódicos** — Asistente para generar informes de empresa automáticamente
+- **Copiloto-empresarial-entrenado-con-la-documentación-interna-de-la-empresa** — Copiloto IA entrenado con documentación interna
+- **Chatbot-de-atención-al-cliente-integrado-en-la-página-web** — Chatbot de atención al cliente para web
+- **Carta-digital-con-IA-para-restaurantes** — Carta digital con IA para restaurantes
+- **Asistente-virtual-interno-para-empleados-que-permita-consultar-procedimientos** — Asistente virtual para empleados
+- **Sistema-predictivo-básico-para-estimación-de-demanda-o-previsión-de-ventas-futuras** — Sistema predictivo de demanda y ventas
+
+## Otros proyectos
+
+- **Jefry** — Proyecto de control de versiones / asistente IA conectado a WhatsApp
+- **minirepo** (Python)
+- **portafolioexamen** (Python)
+- **thais** (HTML)
+- **DAM** (Python)
+- **DAMlimlio** (HTML)
+- **netflixthais** (PHP)
+- **correoimap**, **correothais**, **articulosblogconia**, **crmserena**
+
+## Lenguajes y tecnologías usadas
+
+Python, HTML, PHP, CSS, Go
+
+## Perfil profesional
+
+Serena es una desarrolladora con enfoque en proyectos de IA aplicada a negocios, automatización y asistentes virtuales. Sus proyectos muestran interés especial en soluciones empresariales con inteligencia artificial.

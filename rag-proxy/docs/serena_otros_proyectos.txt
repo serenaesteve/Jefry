@@ -1,0 +1,12 @@
+Otros proyectos de Serena en GitHub:
+- Jefry: asistente IA conectado a WhatsApp con RAG y Ollama
+- minirepo (Python)
+- portafolioexamen (Python)
+- thais (HTML)
+- DAM (Python)
+- DAMlimlio (HTML)
+- netflixthais (PHP)
+- correoimap, correothais: proyectos de correo
+- articulosblogconia: blog
+- crmserena: CRM propio
+Lenguajes que usa: Python, HTML, PHP, CSS, Go

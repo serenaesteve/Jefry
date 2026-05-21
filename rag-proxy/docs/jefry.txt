@@ -1,0 +1,5 @@
+Jefry es el nombre del proyecto de control de versiones del usuario.
+El repositorio está en GitHub: https://github.com/serenaesteve/Jefry
+El proyecto usa picoclaw como asistente IA conectado a WhatsApp.
+El modelo de lenguaje es qwen2:0.5b corriendo en Ollama en CPU.
+La arquitectura usa un proxy RAG con ChromaDB y nomic-embed-text para embeddings.
